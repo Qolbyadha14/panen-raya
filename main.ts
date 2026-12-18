@@ -1,10 +1,10 @@
-// Panen Raya — hand-in program (Node 22, standard library only).
-// The game is the static site in game/ (open game/index.html in a desktop
-// browser; no build step, no network). This program copies game/ and
-// screenshots/ beside it to /output and writes /output/dossier.json with
-// the vendored make.fun library, which is what the judge reads.
-// Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Panen Raya v3 — hand-in program (Node 22, standard library only).
+// The game is the static site in game/ (open game/index.html in a
+// desktop browser; no build step, no network). This program copies
+// game/ and screenshots/ beside it to /output and writes
+// /output/dossier.json with the vendored make.fun library, which is
+// what the judge reads. Outside the grader, MAKEFUN_OUTPUT_DIR stands
+// in for /output:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,8 +21,8 @@ if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
-// The scorer's caps: refuse locally what the gate would refuse, so a bad
-// screenshot or an oversized game folder is caught before submitting.
+// The scorer's caps, mirrored locally so a bad screenshot or an
+// oversized game folder is caught before submitting, not after.
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
@@ -33,7 +33,7 @@ const caps: DossierCaps = {
 
 try {
   writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-  console.log('Panen Raya: dossier.json written to', out);
+  console.log('Panen Raya v3 (88 cards, 12 rivals, 4 modes): dossier.json written to', out);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error(`main.ts: no dossier.json written: ${err.message}`);
