@@ -1,0 +1,125 @@
+/* Panen Raya — bright daylight terraces, deliberately unlike a dark
+   lantern table: cream sky, green rows, huge readable scores.
+   Compact board: hand, tools and all three terraces fit 1280x800. */
+* { box-sizing: border-box; margin: 0; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+body { background: linear-gradient(180deg, #fff7d6 0%, #dff3c2 45%, #a8dd8e 100%); min-height: 100vh; color: #21350f; }
+#app { max-width: 1280px; margin: 0 auto; padding: 10px 18px 14px; }
+button { cursor: pointer; }
+kbd { background: #21350f; color: #fff7d6; border-radius: 4px; padding: 0 6px; font-size: 12px; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  background: #2f6b1e; color: #fffbe8; border-radius: 14px; padding: 8px 18px;
+  box-shadow: 0 4px 0 #1e4a12; }
+.logo { font-size: 30px; font-weight: 900; letter-spacing: 1px; }
+.goal { font-size: 17px; }
+.harvests { font-size: 17px; font-weight: 700; }
+.pip { opacity: .28; filter: grayscale(1); }
+.pip.lit { opacity: 1; filter: none; }
+
+.rival-strip { display: flex; align-items: center; gap: 16px; margin: 10px 0 8px;
+  background: #fffdf2; border: 3px solid var(--hue); border-radius: 14px; padding: 6px 16px; }
+.rival-face { font-size: 44px; }
+.rival-id { font-size: 19px; }
+.rival-id small { display: block; font-size: 15px; color: #5a6b45; }
+.rival-hand { margin-left: auto; font-size: 22px; letter-spacing: 2px; }
+.turn-clock { font-weight: 800; background: #eef7dc; border-radius: 999px; padding: 6px 14px; }
+
+.terraces { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.terrace { background: linear-gradient(180deg, #ffffffcc, var(--tint));
+  border: 3px solid #2f6b1e55; border-radius: 18px; padding: 8px 10px 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.terrace.plantable { border-color: #e8890c; box-shadow: 0 0 0 4px #e8890c55; cursor: pointer; }
+.terrace-name { font-weight: 900; letter-spacing: 1px; font-size: 15px; color: #2f6b1e;
+  background: #fffbe8; border-radius: 999px; padding: 3px 14px; }
+.score { font-size: 34px; font-weight: 900; line-height: 1; min-width: 92px; text-align: center;
+  background: #fffdf2; border: 3px solid #b9c99a; border-radius: 14px; padding: 2px 10px; }
+.score.leading { border-color: #e8890c; background: #fff3d6; box-shadow: 0 0 14px #e8890c88; }
+.row-cards { display: flex; gap: 8px; min-height: 90px; align-items: center; }
+.slot { width: 70px; height: 90px; border: 3px dashed #2f6b1e44; border-radius: 12px; }
+.badges { min-height: 24px; display: flex; gap: 6px; }
+.combo-badge { background: #e8890c; color: #fff; font-weight: 900; font-size: 13px;
+  border-radius: 999px; padding: 2px 10px; }
+.rain-badge { background: #1d7fd1; color: #fff; font-weight: 900; font-size: 13px;
+  border-radius: 999px; padding: 2px 10px; }
+.block-badge { background: #7b4fd0; color: #fff; font-weight: 900; font-size: 13px;
+  border-radius: 999px; padding: 2px 10px; }
+
+.card { width: 70px; height: 90px; background: linear-gradient(180deg, #fff, var(--soft));
+  border: 3px solid var(--suit); border-radius: 12px; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 3px 0 #0002; }
+.card .corner { position: absolute; top: 3px; left: 7px; font-weight: 900; font-size: 17px; color: var(--suit); }
+.card .glyph { width: 30px; height: 30px; }
+.card .big-value { font-size: 30px; font-weight: 900; line-height: 1; color: var(--suit); }
+.card .suit-name { font-size: 11px; font-weight: 900; letter-spacing: 2px; color: var(--suit); }
+.just-planted { animation: plant-pop .45s ease; }
+@keyframes plant-pop { 0% { transform: translateY(-26px) scale(1.18) rotate(-4deg); }
+  60% { transform: translateY(3px) scale(.97); } 100% { transform: none; } }
+
+.message { text-align: center; font-size: 19px; font-weight: 800; padding: 6px 0 2px; min-height: 32px; }
+.card-back { display:inline-block; width:22px; height:32px; margin-right:3px; vertical-align:middle; background:repeating-linear-gradient(45deg,#2f6b1e,#2f6b1e 4px,#3f8a2a 4px,#3f8a2a 8px); border:2px solid #fff; border-radius:4px; box-shadow:0 1px 3px #0004; }
+.dock { display: flex; gap: 18px; align-items: stretch; justify-content: space-between; }
+.hand { display: flex; gap: 10px; align-items: flex-end; }
+.hand-card { background: none; border: none; padding: 0; transition: transform .15s; }
+.hand-card .card { width: 82px; height: 108px; }
+.hand-card:hover { transform: translateY(-8px); }
+.hand-card.selected { transform: translateY(-16px); }
+.hand-card.selected .card { box-shadow: 0 0 0 4px #e8890c, 0 10px 18px #0003; }
+.tools { display: flex; flex-direction: column; gap: 6px; min-width: 330px; }
+.tools-title { font-weight: 900; letter-spacing: 1px; font-size: 13px; color: #2f6b1e; }
+.tool { display: flex; align-items: center; gap: 10px; text-align: left;
+  background: #fffdf2; border: 3px solid #2f6b1e; border-radius: 12px; padding: 6px 12px; font-size: 16px; }
+.tool small { color: #5a6b45; }
+.tool kbd { margin-left: auto; }
+.tool:disabled { opacity: .38; cursor: default; }
+.tool:not(:disabled):hover { background: #fff3d6; }
+
+/* Title screen: ladder of eight rival farmers under a card fan. */
+.title-screen { text-align: center; padding-top: 14px; }
+.title-kicker { font-weight: 900; letter-spacing: 3px; color: #2f6b1e; font-size: 16px; }
+.title-screen h1 { font-size: 82px; font-weight: 900; letter-spacing: 2px; color: #2f6b1e;
+  text-shadow: 0 5px 0 #bfe8a8; line-height: 1.02; }
+.title-screen h1 span { color: #e8890c; }
+.tagline { font-size: 21px; max-width: 820px; margin: 6px auto 4px; }
+.fan { display: flex; justify-content: center; margin: 8px 0 2px; }
+.fan-card .card { width: 84px; height: 108px; margin: 0 -6px; box-shadow: 0 8px 16px #0003; }
+.how-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 8px 0; }
+.how { background: #fffdf2; border: 3px solid #2f6b1e55; border-radius: 16px; padding: 12px 16px; text-align: left; }
+.how b { font-size: 18px; }
+.how p { font-size: 16px; color: #43532c; margin-top: 4px; }
+.ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 10px; }
+.ladder-rung { background: #fffdf2; border: 3px solid var(--hue); border-radius: 14px;
+  padding: 8px 10px; display: flex; flex-direction: column; align-items: center; }
+.ladder-rung.next { box-shadow: 0 0 0 4px #e8890c66; }
+.ladder-rung.beaten { opacity: .45; }
+.rung-face { font-size: 27px; }
+.ladder-rung b { font-size: 16px; }
+.ladder-rung small { color: #5a6b45; font-size: 13px; }
+.start-btn { background: linear-gradient(180deg, #ffb02e, #e8890c); color: #fff;
+  border: 3px solid #9a5a05; border-radius: 16px; font-size: 24px; font-weight: 900;
+  padding: 11px 40px; box-shadow: 0 6px 0 #9a5a05; }
+.start-btn:hover { filter: brightness(1.06); }
+.start-btn.small { font-size: 19px; padding: 9px 26px; }
+.keys { margin-top: 12px; font-size: 15px; color: #43532c; }
+
+/* End screens: one solid panel, nothing bleeding through. */
+.end-overlay { position: fixed; inset: 0; background: #21350fbb;
+  display: flex; align-items: center; justify-content: center; z-index: 5; }
+.end-panel { background: #fffdf2; border-radius: 24px; padding: 30px 44px; text-align: center;
+  max-width: 720px; box-shadow: 0 24px 60px #0008; }
+.end-panel.won { border: 5px solid #e8890c; }
+.end-panel.lost { border: 5px solid #5f6b7a; }
+.end-emoji { font-size: 54px; }
+.end-panel h2 { font-size: 52px; font-weight: 900; color: #2f6b1e; letter-spacing: 1px; }
+.end-panel p { font-size: 19px; margin: 8px 0 16px; }
+.history { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+.history-row { display: flex; justify-content: space-between; gap: 14px;
+  background: #eef7dc; border-radius: 10px; padding: 7px 16px; font-size: 17px; }
+.season-banner { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+  background: #fffdf2; border: 4px solid #e8890c; border-radius: 18px; z-index: 5;
+  display: flex; align-items: center; gap: 18px; padding: 14px 24px; font-size: 20px;
+  box-shadow: 0 16px 40px #0006; }
+.boon-row { display: flex; gap: 14px; justify-content: center; }
+.boon-card { background: #eef7dc; border: 3px solid #2f6b1e; border-radius: 16px;
+  padding: 18px; width: 190px; font-size: 17px; }
+.boon-card:hover { background: #fff3d6; border-color: #e8890c; }
